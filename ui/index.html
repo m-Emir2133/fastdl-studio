@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FastDL Studio — Rust İndirme Yöneticisi</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body class="theme-dark">
+  <!-- Üst Monokrom Studio Çubuğu -->
+  <header class="topbar">
+    <div class="brand-area">
+      <img src="/assets/logo.png" alt="Logo" class="brand-logo" />
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <span class="brand-name">FastDL</span>
+          <button id="btn-version-pill" class="version-pill" title="Sürüm Notları ve Motor Durumu">
+            <span class="dot-status"></span>
+            <span id="version-text">v3.1.1</span>
+          </button>
+        </div>
+        <span class="brand-sub">İndirme ve Sıra Yöneticisi</span>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <button id="btn-add-single" class="btn btn-primary" title="Yeni link veya toplu indirme sırası ekle">
+        <svg viewBox="0 0 24 24" class="ico"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Link / Sıra Ekle</span>
+      </button>
+
+      <div class="divider-v"></div>
+
+      <button id="btn-queue-toggle" class="btn btn-queue-off" title="İndirme sırasındaki dosyaları sırayla başlat/durdur">
+        <span id="queue-toggle-icon"></span>
+        <span id="queue-toggle-text">Sırayı Başlat</span>
+        <span id="queue-badge-hdr" class="mini-count hidden">0</span>
+      </button>
+
+      <button id="btn-resume-all" class="btn btn-ghost" title="Duraklatılmış tüm indirmeleri sürdür">
+        <svg viewBox="0 0 24 24" class="ico"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span>Sürdür</span>
+      </button>
+      <button id="btn-pause-all" class="btn btn-ghost" title="Aktif tüm indirmeleri duraklat">
+        <svg viewBox="0 0 24 24" class="ico"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        <span>Duraklat</span>
+      </button>
+      <button id="btn-clear-done" class="btn btn-ghost" title="Tamamlananları listeden temizle">
+        <svg viewBox="0 0 24 24" class="ico"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+        <span>Temizle</span>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btn-warp-pill" class="warp-pill" title="Cloudflare WARP DNS &amp; IP Gizlilik Tüneli">
+        <span class="warp-dot" id="warp-dot"></span>
+        <svg viewBox="0 0 24 24" class="ico"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></svg>
+        <span id="warp-pill-text">WARP Kapalı</span>
+      </button>
+
+      <div class="live-telemetry" id="live-telemetry">
+        <span class="tel-speed" id="tel-speed">0 KB/s</span>
+        <span class="tel-sep">/</span>
+        <span class="tel-active" id="tel-active">0/3</span>
+      </div>
+
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" class="ico search-ico"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="search-input" type="search" placeholder="Ara..." autocomplete="off" />
+      </div>
+
+      <button id="btn-open-folder" class="btn btn-icon" title="Varsayılan İndirilenler Klasörünü Aç">
+        <svg viewBox="0 0 24 24" class="ico"><path d="M3 7v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7l-2-2H5a2 2 0 0 0-2 2z"/></svg>
+      </button>
+      <button id="btn-settings" class="btn btn-icon" title="Ayarlar ve Zamanlayıcı">
+        <svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Ana Çalışma Alanı -->
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-heading">DURUM VE SIRA</div>
+        <button class="nav-item active" data-filter="all">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Tüm İndirmeler</span></span>
+          <span class="nav-count" id="cnt-all">0</span>
+        </button>
+        <button class="nav-item" data-filter="active">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Aktif İndirilenler</span></span>
+          <span class="nav-count" id="cnt-active">0</span>
+        </button>
+        <button class="nav-item" data-filter="queued">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span>İndirme Sırası</span></span>
+          <span class="nav-count" id="cnt-queued">0</span>
+        </button>
+        <button class="nav-item" data-filter="paused">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg><span>Duraklatılanlar</span></span>
+          <span class="nav-count" id="cnt-paused">0</span>
+        </button>
+        <button class="nav-item" data-filter="completed">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><polyline points="20 6 9 17 4 12"/></svg><span>Tamamlananlar</span></span>
+          <span class="nav-count" id="cnt-completed">0</span>
+        </button>
+        <button class="nav-item" data-filter="error">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Hatalılar</span></span>
+          <span class="nav-count danger" id="cnt-error">0</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-heading">KATEGORİLER</div>
+        <button class="nav-item" data-filter="cat:Video">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 16 12 10 15 10 9"/></svg><span>Videolar</span></span>
+          <span class="nav-count" id="cnt-cat-Video">0</span>
+        </button>
+        <button class="nav-item" data-filter="cat:Müzik">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Müzikler</span></span>
+          <span class="nav-count" id="cnt-cat-Müzik">0</span>
+        </button>
+        <button class="nav-item" data-filter="cat:Program">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg><span>Programlar</span></span>
+          <span class="nav-count" id="cnt-cat-Program">0</span>
+        </button>
+        <button class="nav-item" data-filter="cat:Arşiv">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg><span>Arşivler</span></span>
+          <span class="nav-count" id="cnt-cat-Arşiv">0</span>
+        </button>
+        <button class="nav-item" data-filter="cat:Belge">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Belgeler</span></span>
+          <span class="nav-count" id="cnt-cat-Belge">0</span>
+        </button>
+        <button class="nav-item" data-filter="cat:Diğer">
+          <span class="nav-left"><svg viewBox="0 0 24 24" class="ico"><path d="M3 7v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7l-2-2H5a2 2 0 0 0-2 2z"/></svg><span>Diğer</span></span>
+          <span class="nav-count" id="cnt-cat-Diğer">0</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="save-summary-card">
+          <div class="save-sum-title">Varsayılan Konum</div>
+          <div class="save-sum-path" id="sidebar-default-dir" title="">...</div>
+          <button id="btn-sidebar-change-dir" class="btn-link">Konumu Değiştir</button>
+        </div>
+        <div class="sched-summary-card" id="sidebar-sched-card">
+          <span>Zamanlayıcı</span>
+          <strong id="sidebar-sched-status">Kapalı</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Orta Liste & Alt Denetçi -->
+    <main class="content-pane">
+      <div class="list-toolbar">
+        <div class="list-title-group">
+          <h2 id="view-title">Tüm İndirmeler</h2>
+          <span id="view-subtitle" class="view-subtitle">Dosyalarınızı yönetin, sıraya koyun veya anında indirin</span>
+        </div>
+        <div id="queue-banner" class="queue-banner hidden">
+          <span>Sırada bekleyen <strong id="queue-banner-cnt">0</strong> link var</span>
+          <button id="btn-banner-start-q" class="btn btn-xs btn-primary">Sırayı Başlat</button>
+        </div>
+      </div>
+
+      <div class="downloads-scroll" id="downloads-list"></div>
+
+      <!-- Alt Canlı Parça & Seçenekler Denetçisi -->
+      <section class="inspector" id="inspector-panel">
+        <div class="insp-header">
+          <div class="insp-title-wrap">
+            <span class="insp-ico" id="insp-ico"></span>
+            <div>
+              <div class="insp-title" id="insp-title">Detayları ve canlı parça haritasını görmek için bir indirme seçin</div>
+              <div class="insp-url" id="insp-url"></div>
+            </div>
+          </div>
+          <div class="insp-right-actions" id="insp-actions"></div>
+        </div>
+
+        <div class="insp-grid">
+          <div class="insp-seg-box">
+            <div class="insp-label-row">
+              <span>Canlı Parça (Segment) Haritası</span>
+              <span id="insp-seg-meta" class="insp-meta">—</span>
+            </div>
+            <div class="seg-bar" id="insp-seg-bar"></div>
+            <div class="insp-err" id="insp-err"></div>
+          </div>
+
+          <div class="insp-props-box">
+            <div class="insp-prop">
+              <span class="prop-k">Kayıt Klasörü:</span>
+              <span class="prop-v path-val" id="insp-save-dir">—</span>
+              <button id="btn-insp-change-dir" class="btn btn-xs btn-ghost hidden">Değiştir</button>
+            </div>
+            <div class="insp-prop">
+              <span class="prop-k">Seçenekler:</span>
+              <span class="prop-v" id="insp-options">—</span>
+              <button id="btn-insp-edit-opts" class="btn btn-xs btn-ghost hidden">Düzenle</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Link / Toplu Sıra Ekleme & İndirme Seçenekleri -->
+  <div class="modal-backdrop hidden" id="modal-add">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <div>
+          <h3>Yeni İndirme ve Sıra Oluşturucu</h3>
+          <p>Tek bir link veya her satırda bir link olacak şekilde toplu indirme sırası ekleyin</p>
+        </div>
+        <button class="modal-close" data-close="modal-add">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="add-urls">İndirilecek Bağlantı(lar)</label>
+            <div class="field-tools">
+              <span class="link-counter" id="add-link-count">0 geçerli link</span>
+              <button id="btn-add-paste" class="btn btn-xs btn-ghost">Panodan Yapıştır</button>
+              <button id="btn-add-probe" class="btn btn-xs btn-ghost">İlk Linki Analiz Et</button>
+            </div>
+          </div>
+          <textarea id="add-urls" rows="4" placeholder="https://ornek.com/dosya.zip&#10;https://www.youtube.com/watch?v=...&#10;Toplu sıra için birden fazla linki alt alta yapıştırın..."></textarea>
+        </div>
+
+        <div class="probe-card hidden" id="add-probe-card"></div>
+
+        <div class="section-card">
+          <div class="section-title">Nereye Kaydedilecek?</div>
+          <div class="folder-picker-row">
+            <input id="add-save-dir" type="text" placeholder="Kayıt klasörü yolu..." />
+            <button id="btn-add-browse" class="btn btn-secondary">Klasör Seç...</button>
+          </div>
+          <div class="chips-row" id="add-folder-chips"></div>
+          <label class="checkbox-line">
+            <input type="checkbox" id="add-use-subfolder" />
+            <span>Kategoriye göre alt klasöre kaydet (Videolar, Müzikler, Arşivler, Programlar...)</span>
+          </label>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">İndirme Seçenekleri ve Gizlilik</div>
+          <div class="opts-grid">
+            <div class="field">
+              <label for="add-kind">İndirme Motoru</label>
+              <select id="add-kind">
+                <option value="auto">Otomatik Algıla (Önerilen)</option>
+                <option value="http">Çok Parçalı Dosya (HTTP Rust)</option>
+                <option value="media">Video / Akış (yt-dlp + FFmpeg)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="add-quality">Video / Ses Kalitesi</label>
+              <select id="add-quality">
+                <option value="En İyi Kalite (Oto MP4)">En İyi Kalite (Oto MP4)</option>
+                <option value="4K (2160p)">4K (2160p)</option>
+                <option value="2K (1440p)">2K (1440p)</option>
+                <option value="Full HD (1080p)">Full HD (1080p)</option>
+                <option value="HD (720p)">HD (720p)</option>
+                <option value="SD (480p)">SD (480p)</option>
+                <option value="Düşük (360p)">Düşük (360p)</option>
+                <option value="Sadece Ses (MP3 320kbps)">Sadece Ses (MP3 320kbps)</option>
+                <option value="Sadece Ses (M4A)">Sadece Ses (M4A)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="add-conns">Parça / Bağlantı Sayısı</label>
+              <select id="add-conns">
+                <option value="16">16 Parça (Maksimum Hız)</option>
+                <option value="8" selected>8 Parça (Önerilen)</option>
+                <option value="4">4 Parça</option>
+                <option value="2">2 Parça</option>
+                <option value="1">1 Bağlantı (Tekil)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="add-speed-limit">Hız Sınırı (KB/sn, 0 = Sınırsız)</label>
+              <input id="add-speed-limit" type="number" min="0" step="128" value="0" />
+            </div>
+            <div class="field span-2">
+              <label for="add-filename">Özel Dosya Adı (Opsiyonel — Tekli link için)</label>
+              <input id="add-filename" type="text" placeholder="Boş bırakılırsa otomatik isimlendirilir" />
+            </div>
+          </div>
+
+          <label class="checkbox-line warp-inline-check">
+            <input type="checkbox" id="add-use-warp" />
+            <span><strong>WARP Gizli Tünel</strong> üzerinden indir (DNS sorgularını ve IP trafiğini şifreli tünelden geçirir)</span>
+          </label>
+
+          <details class="adv-details">
+            <summary>Gelişmiş Seçenekler (Referer / Cookie / Kategori)</summary>
+            <div class="opts-grid mt-8">
+              <div class="field">
+                <label for="add-category">Kategori Geçersiz Kıl</label>
+                <select id="add-category">
+                  <option value="">Otomatik Belirle</option>
+                  <option value="Video">Video</option>
+                  <option value="Müzik">Müzik</option>
+                  <option value="Program">Program</option>
+                  <option value="Arşiv">Arşiv</option>
+                  <option value="Belge">Belge</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="add-referrer">Özel Referer URL</label>
+                <input id="add-referrer" type="text" placeholder="https://..." />
+              </div>
+              <div class="field span-2">
+                <label for="add-cookies">Özel Çerez (Cookie Başlığı)</label>
+                <input id="add-cookies" type="text" placeholder="key=val; session=..." />
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="modal-add">İptal</button>
+        <div class="foot-right">
+          <button id="btn-submit-queue-bottom" class="btn btn-secondary">Sıraya Koy (Sona)</button>
+          <button id="btn-submit-queue-top" class="btn btn-secondary">Sıranın En Başına Koy</button>
+          <button id="btn-submit-now" class="btn btn-primary">Hemen İndir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Cloudflare WARP Gizlilik Merkezi -->
+  <div class="modal-backdrop hidden" id="modal-warp">
+    <div class="modal modal-md">
+      <div class="modal-head">
+        <div>
+          <h3>Cloudflare WARP — Gizli İndirme ve Şifreli DNS</h3>
+          <p id="warp-modal-sub">İndirme trafiğinizi ve DNS sorgularınızı servis sağlayıcınızdan gizleyin</p>
+        </div>
+        <button class="modal-close" data-close="modal-warp">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-card">
+          <div class="warp-status-row">
+            <div>
+              <div class="section-title" style="margin-bottom:2px;">Tünel Durumu</div>
+              <div id="warp-status-desc" class="view-subtitle">Kontrol ediliyor...</div>
+            </div>
+            <button id="btn-warp-toggle-main" class="btn btn-primary">WARP'ı Bağla</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">Çalışma Modu</div>
+          <label class="mode-card">
+            <input type="radio" name="warp-mode-radio" value="warp_doh" checked />
+            <div>
+              <div class="mode-title">WARP + Şifreli DNS (DoH) — Önerilen</div>
+              <div class="mode-desc">İndirme trafiğini ve DNS sorgularını şifreli Cloudflare WARP MASQUE tüneli üzerinden yönlendirerek ISP/DNS takibini gizler.</div>
+            </div>
+          </label>
+          <label class="mode-card mt-8">
+            <input type="radio" name="warp-mode-radio" value="proxy" />
+            <div>
+              <div class="mode-title">Uygulama İçi SOCKS5h Proxy (Gelişmiş)</div>
+              <div class="mode-desc">Desteklenen sistemlerde yalnızca FastDL trafiğini yerel SOCKS5h tüneli üzerinden geçirir; bağlanamazsa otomatik DoH tüneline geçer.</div>
+            </div>
+          </label>
+
+          <div class="field mt-10">
+            <label for="warp-port-input">Yerel SOCKS5h Tünel Portu (Proxy Modu)</label>
+            <input id="warp-port-input" type="number" min="1024" max="65535" value="40000" />
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="warp-status-row">
+            <div>
+              <div class="section-title" style="margin-bottom:2px;">Gizlilik ve DNS Doğrulama</div>
+              <div class="view-subtitle">Gerçek bağlantının Cloudflare WARP üzerinden geçtiğini test eder</div>
+            </div>
+            <button id="btn-warp-verify" class="btn btn-secondary">Gizlilik Testi Yap</button>
+          </div>
+          <div class="probe-card hidden mt-8" id="warp-verify-result"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="view-subtitle">Cloudflare WARP CLI</span>
+        <button class="btn btn-ghost" data-close="modal-warp">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Öğe Seçeneklerini / Kayıt Yerini Düzenle -->
+  <div class="modal-backdrop hidden" id="modal-edit-item">
+    <div class="modal modal-md">
+      <div class="modal-head">
+        <div>
+          <h3>İndirme Seçeneklerini Düzenle</h3>
+          <p id="edit-item-subtitle">Duraklatılmış veya sıradaki indirme ayarları</p>
+        </div>
+        <button class="modal-close" data-close="modal-edit-item">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-item-id" />
+        <div class="field">
+          <label for="edit-filename">Dosya Adı</label>
+          <input id="edit-filename" type="text" />
+        </div>
+        <div class="field mt-10">
+          <label for="edit-save-dir">Kaydedilecek Klasör</label>
+          <div class="folder-picker-row">
+            <input id="edit-save-dir" type="text" />
+            <button id="btn-edit-browse" class="btn btn-secondary">Seç</button>
+          </div>
+          <div class="chips-row" id="edit-folder-chips"></div>
+        </div>
+        <div class="opts-grid mt-10">
+          <div class="field">
+            <label for="edit-quality">Kalite / Format</label>
+            <select id="edit-quality">
+              <option value="En İyi Kalite (Oto MP4)">En İyi Kalite (Oto MP4)</option>
+              <option value="4K (2160p)">4K (2160p)</option>
+              <option value="2K (1440p)">2K (1440p)</option>
+              <option value="Full HD (1080p)">Full HD (1080p)</option>
+              <option value="HD (720p)">HD (720p)</option>
+              <option value="SD (480p)">SD (480p)</option>
+              <option value="Sadece Ses (MP3 320kbps)">Sadece Ses (MP3 320kbps)</option>
+              <option value="Sadece Ses (M4A)">Sadece Ses (M4A)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-conns">Parça Sayısı</label>
+            <select id="edit-conns">
+              <option value="16">16 Parça</option>
+              <option value="8">8 Parça</option>
+              <option value="4">4 Parça</option>
+              <option value="2">2 Parça</option>
+              <option value="1">1 Bağlantı</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label for="edit-speed-limit">Hız Sınırı (KB/sn, 0 = Sınırsız)</label>
+            <input id="edit-speed-limit" type="number" min="0" step="128" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="modal-edit-item">İptal</button>
+        <button id="btn-edit-save" class="btn btn-primary">Değişiklikleri Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Chrome Yakalama Onayı -->
+  <div class="modal-backdrop hidden" id="modal-capture">
+    <div class="modal modal-md">
+      <div class="modal-head">
+        <div>
+          <h3>Yeni İndirme Yakalandı (Chrome)</h3>
+          <p id="cap-source-info">Boyut, kayıt yeri ve indirme yöntemini seçin</p>
+        </div>
+        <button class="modal-close" id="btn-cap-dismiss">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="cap-id" />
+        <div class="field">
+          <label for="cap-filename">Dosya Adı</label>
+          <input id="cap-filename" type="text" />
+        </div>
+        <div class="field mt-10">
+          <label for="cap-url">Kaynak Bağlantı</label>
+          <input id="cap-url" type="text" readonly />
+        </div>
+        <div class="field mt-10">
+          <label for="cap-save-dir">Kaydedilecek Yer</label>
+          <div class="folder-picker-row">
+            <input id="cap-save-dir" type="text" />
+            <button id="btn-cap-browse" class="btn btn-secondary">Seç</button>
+          </div>
+          <div class="chips-row" id="cap-folder-chips"></div>
+        </div>
+        <div class="opts-grid mt-10">
+          <div class="field">
+            <label for="cap-conns">Parça Sayısı</label>
+            <select id="cap-conns">
+              <option value="16">16 Parça (Maks)</option>
+              <option value="8" selected>8 Parça</option>
+              <option value="4">4 Parça</option>
+              <option value="1">1 Bağlantı</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cap-quality">Kalite (Medya ise)</label>
+            <select id="cap-quality">
+              <option value="En İyi Kalite (Oto MP4)">En İyi Kalite (Oto MP4)</option>
+              <option value="Full HD (1080p)">Full HD (1080p)</option>
+              <option value="HD (720p)">HD (720p)</option>
+              <option value="Sadece Ses (MP3 320kbps)">Sadece Ses (MP3)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="btn-cap-cancel">Vazgeç</button>
+        <div class="foot-right">
+          <button class="btn btn-secondary" id="btn-cap-queue">Sıraya Koy</button>
+          <button class="btn btn-primary" id="btn-cap-start">Şimdi İndir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Ayarlar & Zamanlayıcı -->
+  <div class="modal-backdrop hidden" id="modal-settings">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <div>
+          <h3>Ayarlar, Sıra ve Zamanlayıcı</h3>
+          <p>Varsayılan kayıt konumu, hız, eşzamanlılık ve gizlilik tercihleri</p>
+        </div>
+        <button class="modal-close" data-close="modal-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-card">
+          <div class="section-title">Varsayılan Kayıt ve Klasör Ayarları</div>
+          <div class="folder-picker-row">
+            <input id="set-download-dir" type="text" />
+            <button id="btn-set-browse" class="btn btn-secondary">Klasör Seç</button>
+          </div>
+          <label class="checkbox-line">
+            <input type="checkbox" id="set-category-subfolders" />
+            <span>İndirmeleri kategori alt klasörlerine ayır (Videolar, Müzikler, Programlar, Arşivler, Belgeler)</span>
+          </label>
+          <label class="checkbox-line">
+            <input type="checkbox" id="set-show-capture-dialog" />
+            <span>Chrome'dan dosya yakalandığında kayıt konumu ve seçenek onay penceresi göster</span>
+          </label>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">Performans, Hız ve Kuyruk Limitleri</div>
+          <div class="opts-grid">
+            <div class="field">
+              <label for="set-max-concurrent">Aynı Anda Aktif İndirme (1–10)</label>
+              <input id="set-max-concurrent" type="number" min="1" max="10" />
+            </div>
+            <div class="field">
+              <label for="set-default-conns">Varsayılan Parça / Bağlantı (1–16)</label>
+              <input id="set-default-conns" type="number" min="1" max="16" />
+            </div>
+            <div class="field">
+              <label for="set-default-quality">Varsayılan Video Kalitesi</label>
+              <select id="set-default-quality">
+                <option value="En İyi Kalite (Oto MP4)">En İyi Kalite (Oto MP4)</option>
+                <option value="4K (2160p)">4K (2160p)</option>
+                <option value="2K (1440p)">2K (1440p)</option>
+                <option value="Full HD (1080p)">Full HD (1080p)</option>
+                <option value="HD (720p)">HD (720p)</option>
+                <option value="Sadece Ses (MP3 320kbps)">Sadece Ses (MP3 320kbps)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="set-global-speed">Genel Hız Sınırı (KB/sn, 0 = Sınırsız)</label>
+              <input id="set-global-speed" type="number" min="0" step="256" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">Sıra Zamanlayıcısı (Otomatik Başlat / Durdur)</div>
+          <label class="checkbox-line">
+            <input type="checkbox" id="set-schedule-enabled" />
+            <span>Belirlenen saatlerde indirme sırasını otomatik başlat/durdur</span>
+          </label>
+          <div class="opts-grid mt-8">
+            <div class="field">
+              <label for="set-schedule-start">Başlatma Saati (SS:DD)</label>
+              <input id="set-schedule-start" type="text" placeholder="02:00" />
+            </div>
+            <div class="field">
+              <label for="set-schedule-stop">Durdurma Saati (SS:DD veya boş)</label>
+              <input id="set-schedule-stop" type="text" placeholder="07:00" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">Ağ, Tema ve Windows Entegrasyonu</div>
+          <div class="opts-grid">
+            <div class="field">
+              <label for="set-theme">Arayüz Teması</label>
+              <select id="set-theme">
+                <option value="dark">Antigravity Koyu (Önerilen)</option>
+                <option value="light">Açık Tema</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="set-proxy">Özel Proxy (WARP Kapalıyken)</label>
+              <input id="set-proxy" type="text" placeholder="socks5h://127.0.0.1:40000" />
+            </div>
+            <div class="field">
+              <label for="set-cookie-browser">Tarayıcı Çerezleri (yt-dlp)</label>
+              <select id="set-cookie-browser">
+                <option value="Kapalı">Kapalı</option>
+                <option value="Otomatik">Otomatik</option>
+                <option value="Chrome">Chrome</option>
+                <option value="Edge">Edge</option>
+              </select>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <label class="checkbox-line">
+                <input type="checkbox" id="set-autostart" />
+                <span>Windows başlangıcında arka planda başlat</span>
+              </label>
+              <label class="checkbox-line">
+                <input type="checkbox" id="set-use-aria2" />
+                <span>Medya parçalarında Aria2c kullan</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-close="modal-settings">İptal</button>
+        <button id="btn-settings-save" class="btn btn-primary">Ayarları Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Sürüm & Motor Durumu -->
+  <div class="modal-backdrop hidden" id="modal-version">
+    <div class="modal modal-md">
+      <div class="modal-head">
+        <div>
+          <h3>FastDL Studio — Sürüm ve Motor Bilgisi</h3>
+          <p id="ver-subtitle">Sürüm 3.1.1 • Yerel Rust Motoru</p>
+        </div>
+        <button class="modal-close" data-close="modal-version">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-card" id="ver-engines"></div>
+        <div class="section-card">
+          <div class="section-title">Sürüm Geçmişi</div>
+          <div id="ver-changelog" class="changelog-list"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-update-ytdlp" class="btn btn-secondary">yt-dlp Güncelle</button>
+        <button class="btn btn-primary" data-close="modal-version">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-root" class="toast-root"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>

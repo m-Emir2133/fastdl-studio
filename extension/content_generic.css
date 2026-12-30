@@ -1,0 +1,191 @@
+/* FastDL Studio - Universal Video Panel & Toast Styles */
+
+.fvd-idm-panel {
+  position: fixed;
+  z-index: 2147483646;
+  display: inline-flex;
+  align-items: center;
+  background: rgba(14, 14, 17, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f4f4f5;
+  line-height: 1;
+  user-select: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px) scale(0.98);
+  transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.2s ease;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.fvd-idm-panel.fvd-idm-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.fvd-idm-panel:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.fvd-idm-dl-btn {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px 8px 13px;
+  color: #f4f4f5;
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.fvd-idm-dl-btn:hover {
+  background: #f4f4f5;
+  color: #09090b;
+}
+
+.fvd-idm-dl-btn:active {
+  transform: scale(0.98);
+}
+
+.fvd-idm-dl-icon {
+  display: inline-flex;
+  align-items: center;
+  color: currentColor;
+}
+
+.fvd-idm-dl-icon svg,
+.fvd-idm-close-btn svg,
+.fvd-toast-icon svg,
+.fvd-toast-close svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fvd-idm-close-btn {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px 8px 9px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  color: #a1a1aa;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.fvd-idm-close-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f4f5;
+}
+
+/* Hide in fullscreen if video covers entire screen and controls are hidden */
+:fullscreen .fvd-idm-panel-hidden,
+:-webkit-full-screen .fvd-idm-panel-hidden {
+  display: none !important;
+}
+
+/* Toast Notification System */
+.fvd-toast-container {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.fvd-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 300px;
+  max-width: 520px;
+  padding: 12px 16px;
+  background: rgba(14, 14, 17, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  color: #f4f4f5;
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  animation: fvdGenericToastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.fvd-toast.fvd-toast-success .fvd-toast-icon { color: #f4f4f5; }
+.fvd-toast.fvd-toast-warning .fvd-toast-icon { color: #a1a1aa; }
+.fvd-toast.fvd-toast-error { border-color: rgba(248, 113, 113, 0.35); }
+.fvd-toast.fvd-toast-error .fvd-toast-icon { color: #f87171; }
+
+.fvd-toast-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.fvd-toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.fvd-toast-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f4f4f5;
+}
+
+.fvd-toast-desc {
+  font-size: 12px;
+  color: #a1a1aa;
+  line-height: 1.35;
+}
+
+.fvd-toast-close {
+  cursor: pointer;
+  color: #a1a1aa;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 6px;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.fvd-toast-close:hover {
+  color: #f4f4f5;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+@keyframes fvdGenericToastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

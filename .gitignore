@@ -1,0 +1,17 @@
+# Derleme çıktıları
+/target/
+*.exe
+*.pdb
+
+# Kişisel veriler: indirme geçmişi, ayarlar, tarayıcı profili
+/data/
+
+# Yerel araçlar (yt-dlp, ffmpeg, aria2c)
+/bin/
+
+# Editör / sistem
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+*.log

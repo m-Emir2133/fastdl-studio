@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FastDL Studio</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7M18 15v6m-3-3h6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-capture" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.3a8 8 0 1011.4 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
+      <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M3 9h18" stroke="currentColor" stroke-width="1.75"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="popup-container">
+    <header class="header">
+      <div class="brand">
+        <img class="logo" src="icons/icon48.png" alt="">
+        <div class="brand-text">
+          <span class="title">FastDL Studio</span>
+          <span class="subtitle" id="app-sub">İndirme Yöneticisi</span>
+        </div>
+      </div>
+      <div id="status-badge" class="badge badge-sleep">
+        <span class="dot"></span>
+        <span id="status-text">Uykuda</span>
+      </div>
+    </header>
+
+    <section class="page-card">
+      <div class="page-label">Aktif Sayfa</div>
+      <div id="page-title" class="page-title">Sayfa yükleniyor...</div>
+      <div id="page-url" class="page-url">--</div>
+    </section>
+
+    <section id="live-card" class="live-card hidden">
+      <div class="live-cell"><span class="live-val" id="live-active">0</span><span class="live-key">Aktif</span></div>
+      <div class="live-cell"><span class="live-val" id="live-queued">0</span><span class="live-key">Sırada</span></div>
+      <div class="live-cell"><span class="live-val" id="live-speed">0 KB/s</span><span class="live-key">Hız</span></div>
+      <div class="live-cell"><span class="live-val" id="live-warp">Kapalı</span><span class="live-key">WARP</span></div>
+    </section>
+
+    <section class="controls">
+      <div class="field">
+        <label class="control-label" for="quality-select">İndirme Formatı</label>
+        <select id="quality-select" class="select-input">
+          <option value="En İyi Kalite (Oto MP4)">En İyi Kalite (Oto MP4)</option>
+          <option value="4K Ultra HD (2160p)">4K Ultra HD (2160p)</option>
+          <option value="Full HD (1080p)">Full HD (1080p)</option>
+          <option value="HD (720p)">HD (720p)</option>
+          <option value="MP3 Ses (320 kbps)">MP3 Ses (320 kbps)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="control-label" for="folder-select">Kayıt Klasörü</label>
+        <select id="folder-select" class="select-input">
+          <option value="">Uygulama varsayılanı</option>
+        </select>
+      </div>
+
+      <label class="check-row" title="Bu indirmeyi Cloudflare WARP şifreli tüneli üzerinden yapar">
+        <input type="checkbox" id="warp-check">
+        <span class="check-box"></span>
+        <svg class="ico"><use href="#i-shield"/></svg>
+        <span class="check-text">WARP gizli tünelle indir</span>
+      </label>
+
+      <div class="btn-row">
+        <button id="download-btn" class="btn btn-primary">
+          <svg class="ico"><use href="#i-download"/></svg>
+          <span id="download-label">Hemen İndir</span>
+        </button>
+        <button id="queue-btn" class="btn btn-secondary" title="İndirme sırasının sonuna ekler, kuyruk başlatılınca iner">
+          <svg class="ico"><use href="#i-queue"/></svg>
+          <span>Sıraya Ekle</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="row-card">
+      <div class="row-info">
+        <svg class="ico row-ico"><use href="#i-capture"/></svg>
+        <div class="row-text">
+          <div class="row-title">İndirmeleri Yakala</div>
+          <div class="row-desc">Chrome dosya indirmeleri FastDL Studio'ya aktarılır</div>
+        </div>
+      </div>
+      <label class="toggle-switch" title="İndirmeleri Yakala">
+        <input type="checkbox" id="capture-toggle" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </section>
+
+    <section class="row-card">
+      <div class="row-info">
+        <svg class="ico row-ico"><use href="#i-bolt"/></svg>
+        <div class="row-text">
+          <div id="engine-title" class="row-title">Motor uykuda</div>
+          <div id="engine-desc" class="row-desc">İndirme anında otomatik uyanır</div>
+        </div>
+      </div>
+      <button id="engine-toggle-btn" class="btn btn-mini">
+        <svg class="ico"><use href="#i-power"/></svg>
+        <span id="engine-btn-text">Başlat</span>
+      </button>
+    </section>
+
+    <div id="feedback-msg" class="feedback-msg hidden"></div>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <button id="open-app-btn" class="footer-btn" title="Kuyruk, ayarlar ve toplu indirme için uygulamayı aç">
+          <svg class="ico"><use href="#i-window"/></svg> Uygulamayı Aç
+        </button>
+        <button id="open-folder-btn" class="footer-btn" title="İndirilenler klasörünü aç">
+          <svg class="ico"><use href="#i-folder"/></svg> İndirilenler
+        </button>
+      </div>
+      <div class="version" id="ext-version">v3.1.1</div>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

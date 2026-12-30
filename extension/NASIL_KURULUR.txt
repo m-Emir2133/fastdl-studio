@@ -1,0 +1,34 @@
+=====================================================
+FASTDL STUDIO - CHROME EKLENTISI KURULUMU
+=====================================================
+
+Bu eklenti FastDL Studio masaustu uygulamasina baglanir. Tarayicidaki
+videolari ve dosyalari tek tikla uygulamaya gonderir, sirada bekletir,
+istersen WARP gizli tunel uzerinden indirir.
+
+KURULUM (Chrome / Edge / Brave)
+-----------------------------------------------------
+1. Tarayicida su adrese git:  chrome://extensions
+2. Sag ustteki "Gelistirici modu" anahtarini ac.
+3. "Paketlenmemis oge yukle" (Load unpacked) butonuna bas.
+4. Acilan pencerede BU klasoru sec (icinde manifest.json olan "extension" klasoru).
+5. Eklentiyi araç cubuguna sabitle (yapboz simgesi > igne).
+
+NELER YAPAR
+-----------------------------------------------------
+* Arac cubugundaki simgeye basinca acilan panel:
+  - Aktif sayfayi "Hemen Indir" veya "Siraya Ekle" ile uygulamaya gonderir.
+  - Indirme formatini (En Iyi Kalite, 4K, Full HD, HD, MP3) ve kayit klasorunu secersin.
+  - "WARP gizli tunelle indir" kutusu DNS ve trafigi Cloudflare WARP ile gizler.
+  - Canli olarak aktif indirme, siradaki dosya, toplam hiz ve WARP durumunu gosterir.
+  - "Indirmeleri Yakala" acikken Chrome'un dosya indirmeleri FastDL Studio'ya aktarilir.
+  - Motor uykudaysa tek tikla arka planda baslatir.
+* YouTube, X (Twitter) ve diger sitelerde videonun yaninda "FastDL Studio ile indir"
+  dugmesi cikar.
+* Sag tik menusunde "FastDL Studio ile indir" secenegi vardir.
+
+NOT
+-----------------------------------------------------
+Indirmelerin baslamasi icin FastDL Studio'nun kurulu olmasi yeterlidir; kapaliysa
+eklenti uygulamayi kendi acar (fastdl:// baglantisi uygulamayi ilk calistirmada
+Windows'a otomatik kaydeder).
