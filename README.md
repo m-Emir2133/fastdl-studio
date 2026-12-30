@@ -46,3 +46,7 @@ Eklenti uygulamayla `127.0.0.1:48123` üzerinden konuşur. Uygulama kapalıysa o
 | `data/` | Ayarlar ve indirme geçmişi; çalışırken oluşur, depoya eklenmez |
 
 Yalnızca indirme hakkına sahip olduğunuz içerikleri indirin.
+
+## Lisans
+
+[MIT](LICENSE)
